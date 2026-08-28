@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
@@ -29,6 +29,15 @@ afterEach(() => {
 });
 
 describe("resolveVkToken", () => {
+  it("rejects symlink token files through the focused secret-file API", () => {
+    delete process.env.VK_GROUP_TOKEN;
+    const target = writeTokenFile("token.txt", "private-token");
+    const link = join(tempDirs[tempDirs.length - 1], "link.txt");
+    symlinkSync(target, link);
+
+    expect(resolveVkToken({ tokenFile: link })).toEqual({ token: "", source: "none" });
+  });
+
   it("prefers default-account config over base config and env", () => {
     process.env.VK_GROUP_TOKEN = "env-token";
     const config: VkConfig = {

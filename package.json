@@ -27,12 +27,12 @@
   "devDependencies": {
     "@changesets/cli": "^2.29.5",
     "@types/node": "^24.0.0",
-    "openclaw": "^2026.3.22",
+    "openclaw": "2026.7.1-2",
     "typescript": "^5.9.2",
     "vitest": "^4.1.0"
   },
   "peerDependencies": {
-    "openclaw": ">=2026.3.22"
+    "openclaw": ">=2026.7.1-2"
   },
   "peerDependenciesMeta": {
     "openclaw": {
@@ -59,7 +59,7 @@
       "./index.ts"
     ],
     "compat": {
-      "pluginApi": ">=2026.3.24"
+      "pluginApi": ">=2026.7.1-2"
     },
     "setupEntry": "./setup-entry.ts",
     "channel": {
@@ -76,7 +76,7 @@
     "install": {
       "npmSpec": "vk-plugin",
       "defaultChoice": "npm",
-      "minHostVersion": ">=2026.3.22"
+      "minHostVersion": ">=2026.7.1-2"
     },
     "release": {
       "publishToNpm": true

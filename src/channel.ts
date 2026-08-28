@@ -5,13 +5,12 @@ import {
   createScopedDmSecurityResolver,
 } from "openclaw/plugin-sdk/channel-config-helpers";
 import { buildChannelConfigSchema } from "openclaw/plugin-sdk/channel-config-schema";
-import { createRawChannelSendResultAdapter } from "openclaw/plugin-sdk/channel-send-result";
+import { createAttachedChannelResultAdapter } from "openclaw/plugin-sdk/channel-send-result";
 import { createChatChannelPlugin, type ChannelPlugin, type OpenClawConfig } from "openclaw/plugin-sdk/core";
 import {
   createChannelDirectoryAdapter,
   listResolvedDirectoryUserEntriesFromAllowFrom,
 } from "openclaw/plugin-sdk/directory-runtime";
-import { createStaticReplyToModeResolver } from "openclaw/plugin-sdk/conversation-runtime";
 import {
   buildTokenChannelStatusSummary,
   PAIRING_APPROVED_MESSAGE,
@@ -60,7 +59,7 @@ const resolveVkDmPolicy = createScopedDmSecurityResolver<ResolvedVkAccount>({
   normalizeEntry: (raw) => raw.trim().replace(/^vk:/i, ""),
 });
 
-const vkRawSendResultAdapter = createRawChannelSendResultAdapter({
+const vkSendResultAdapter = createAttachedChannelResultAdapter({
   channel: "vk",
   sendText: async ({ to, text, accountId, cfg }) =>
     await sendVkTextFromRuntime({
@@ -170,11 +169,11 @@ export const vkPlugin: ChannelPlugin<ResolvedVkAccount, VkProbeResult> = createC
     },
   },
   threading: {
-    resolveReplyToMode: createStaticReplyToModeResolver("off"),
+    resolveReplyToMode: () => "off",
   },
   outbound: {
     deliveryMode: "direct",
     textChunkLimit: 4000,
-    ...vkRawSendResultAdapter,
+    ...vkSendResultAdapter,
   },
 });

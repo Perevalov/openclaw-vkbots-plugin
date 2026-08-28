@@ -2,6 +2,10 @@
 
 Community VK Bots channel plugin for OpenClaw.
 
+Requires OpenClaw 2026.7.1-2 or newer. This version uses the focused channel
+ingress, outbound lifecycle, and secret-file SDK APIs instead of the deprecated
+compatibility barrels. Upgrade OpenClaw before upgrading this plugin.
+
 ## Install
 
 From npm:
