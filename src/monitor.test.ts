@@ -30,7 +30,9 @@ describe("VK ingress", () => {
     { policy: "allowlist", allowFrom: [], stored: ["12345"], outcome: "block", command: false },
     { policy: "pairing", allowFrom: [], stored: ["12345"], outcome: "allow", command: true },
     { policy: "pairing", allowFrom: [], stored: [], outcome: "pairing", command: false },
-    { policy: "open", allowFrom: [], stored: [], outcome: "allow", command: false },
+    { policy: "open", allowFrom: [], stored: [], outcome: "block", command: false },
+    { policy: "open", allowFrom: ["*"], stored: [], outcome: "allow", command: true },
+    { policy: "open", allowFrom: ["999"], stored: ["12345"], outcome: "block", command: false },
     { policy: "disabled", allowFrom: ["12345"], stored: ["12345"], outcome: "block", command: false },
   ] as const)("preserves $policy access with $allowFrom and paired users $stored", async ({ policy, allowFrom, stored, outcome, command }) => {
     const abort = new AbortController();

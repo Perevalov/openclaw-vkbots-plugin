@@ -35,7 +35,7 @@ describe("resolveVkToken", () => {
     const link = join(tempDirs[tempDirs.length - 1], "link.txt");
     symlinkSync(target, link);
 
-    expect(resolveVkToken({ tokenFile: link })).toEqual({ token: "", source: "none" });
+    expect(() => resolveVkToken({ tokenFile: link })).toThrow("must not be a symlink");
   });
 
   it("prefers default-account config over base config and env", () => {
