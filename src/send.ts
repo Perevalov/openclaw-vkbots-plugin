@@ -1,4 +1,5 @@
 import type { OpenClawConfig } from "openclaw/plugin-sdk/core";
+import type { OutboundDeliveryResult } from "openclaw/plugin-sdk/channel-send-result";
 import { resolveVkAccount } from "./accounts.js";
 import { sendVkMessage } from "./api.js";
 
@@ -8,11 +9,7 @@ export type VkSendOptions = {
   cfg?: OpenClawConfig;
 };
 
-export type VkSendResult = {
-  ok: boolean;
-  messageId?: string;
-  error?: string;
-};
+export type VkSendResult = Omit<OutboundDeliveryResult, "channel">;
 
 function resolveSendToken(options: VkSendOptions): string {
   if (options.token) {
@@ -34,26 +31,14 @@ export async function sendVkText(
 ): Promise<VkSendResult> {
   const token = resolveSendToken(options);
   if (!token) {
-    return { ok: false, error: "No VK group token configured" };
+    throw new Error("No VK group token configured");
   }
   const resolvedPeerId = Number(peerId);
   if (!Number.isFinite(resolvedPeerId) || resolvedPeerId <= 0) {
-    return { ok: false, error: "Invalid VK peer id" };
+    throw new Error("Invalid VK peer id");
   }
-  try {
-    const result = await sendVkMessage({
-      token,
-      peerId: resolvedPeerId,
-      text,
-    });
-    return {
-      ok: true,
-      messageId: result.messageId,
-    };
-  } catch (err) {
-    return {
-      ok: false,
-      error: err instanceof Error ? err.message : String(err),
-    };
-  }
+  const result = await sendVkMessage({ token, peerId: resolvedPeerId, text });
+  return {
+    messageId: result.messageId,
+  };
 }

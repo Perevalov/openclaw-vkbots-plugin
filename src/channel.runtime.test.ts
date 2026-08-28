@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-const sendVkText = vi.fn(async () => ({ ok: true }));
+const sendVkText = vi.fn(async () => ({ messageId: "42" }));
 
 vi.mock("./send.js", () => ({
   sendVkText,

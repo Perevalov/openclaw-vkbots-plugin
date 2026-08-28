@@ -1,4 +1,4 @@
-import { createAccountStatusSink } from "openclaw/plugin-sdk/channel-lifecycle";
+import { createAccountStatusSink } from "openclaw/plugin-sdk/channel-outbound";
 import { resolveVkAccount } from "./accounts.js";
 import { probeVkAccount } from "./probe.js";
 import { getVkRuntime } from "./runtime.js";
