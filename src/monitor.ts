@@ -1,5 +1,5 @@
 import { createChannelPairingController } from "openclaw/plugin-sdk/channel-pairing";
-import { resolveInboundDirectDmAccessWithRuntime } from "openclaw/plugin-sdk/command-auth";
+import { resolveStableChannelMessageIngress } from "openclaw/plugin-sdk/channel-ingress-runtime";
 import {
   dispatchInboundDirectDmWithRuntime,
 } from "openclaw/plugin-sdk/channel-inbound";
@@ -44,19 +44,6 @@ function normalizeVkUserId(raw: string): string | "*" | null {
     return "*";
   }
   return /^\d+$/.test(trimmed) ? trimmed : null;
-}
-
-function isVkSenderAllowed(senderId: string, allowFrom: string[]): boolean {
-  for (const entry of allowFrom) {
-    const normalized = normalizeVkUserId(entry);
-    if (normalized === "*") {
-      return true;
-    }
-    if (normalized === senderId) {
-      return true;
-    }
-  }
-  return false;
 }
 
 function getVkMessageId(msg: Record<string, unknown>, peerId: string): string {
@@ -130,24 +117,24 @@ async function handleVkUpdate(params: {
     lastError: null,
   });
 
-  const resolvedAccess = await resolveInboundDirectDmAccessWithRuntime({
+  const shouldComputeAuth = runtime.channel.commands.shouldComputeCommandAuthorized(rawBody, config);
+  const resolvedAccess = await resolveStableChannelMessageIngress({
     cfg: config,
-    channel: "vk",
+    channelId: "vk",
     accountId: account.accountId,
+    identity: {
+      normalize: normalizeVkUserId,
+      isWildcardEntry: (entry) => normalizeVkUserId(entry) === "*",
+    },
+    subject: { stableId: String(senderId) },
+    conversation: { kind: "direct", id: String(peerId) },
     dmPolicy: account.config.dmPolicy ?? "pairing",
     allowFrom: account.config.allowFrom,
-    senderId: String(senderId),
-    rawBody,
-    isSenderAllowed: isVkSenderAllowed,
-    runtime: {
-      shouldComputeCommandAuthorized: runtime.channel.commands.shouldComputeCommandAuthorized,
-      resolveCommandAuthorizedFromAuthorizers:
-        runtime.channel.commands.resolveCommandAuthorizedFromAuthorizers,
-    },
-    modeWhenAccessGroupsOff: "configured",
+    readStoreAllowFrom: async () => await pairing.readAllowFromStore(),
+    command: shouldComputeAuth ? { modeWhenAccessGroupsOff: "configured" } : undefined,
   });
 
-  if (resolvedAccess.access.decision === "pairing") {
+  if (resolvedAccess.senderAccess.decision === "pairing") {
     await pairing.issueChallenge({
       senderId: String(senderId),
       senderIdLine: `Your VK user id: ${String(senderId)}`,
@@ -167,9 +154,9 @@ async function handleVkUpdate(params: {
     return;
   }
 
-  if (resolvedAccess.access.decision !== "allow") {
+  if (resolvedAccess.senderAccess.decision !== "allow") {
     log?.debug?.(
-      `[${account.accountId}] blocked VK sender ${String(senderId)} (${resolvedAccess.access.reason})`,
+      `[${account.accountId}] blocked VK sender ${String(senderId)} (${resolvedAccess.senderAccess.reasonCode})`,
     );
     return;
   }
@@ -191,7 +178,7 @@ async function handleVkUpdate(params: {
     rawBody,
     messageId: getVkMessageId(msg, String(peerId)),
     timestamp: typeof msg.date === "number" ? msg.date * 1000 : Date.now(),
-    commandAuthorized: resolvedAccess.commandAuthorized,
+    commandAuthorized: shouldComputeAuth ? resolvedAccess.commandAccess.authorized : undefined,
     deliver: async (payload) => {
       const outboundText =
         payload && typeof payload === "object" && "text" in payload
