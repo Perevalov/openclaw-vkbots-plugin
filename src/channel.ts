@@ -24,7 +24,7 @@ import { startVkGatewayAccount, notifyVkPairingApproval, sendVkTextFromRuntime }
 import { VkConfigSchema } from "./config-schema.js";
 import { probeVkAccount } from "./probe.js";
 import { resolveVkOutboundSessionRoute } from "./session-route.js";
-import { vkSetupAdapter } from "./setup-core.js";
+import { vkSetupContract } from "./setup-core.js";
 import { vkSetupWizard } from "./setup-surface.js";
 import type { VkProbeResult } from "./types.js";
 
@@ -94,7 +94,7 @@ export const vkPlugin: ChannelPlugin<ResolvedVkAccount, VkProbeResult> = createC
     },
     reload: { configPrefixes: ["channels.vk"] },
     configSchema: VkConfigSchema,
-    setup: vkSetupAdapter,
+    setupContract: vkSetupContract,
     setupWizard: vkSetupWizard,
     config: {
       ...vkConfigAdapter,

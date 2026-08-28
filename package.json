@@ -27,12 +27,12 @@
   "devDependencies": {
     "@changesets/cli": "^2.29.5",
     "@types/node": "^24.0.0",
-    "openclaw": "2026.7.1-2",
+    "openclaw": "2026.8.1-beta.3",
     "typescript": "^5.9.2",
     "vitest": "^4.1.0"
   },
   "peerDependencies": {
-    "openclaw": ">=2026.7.1-2"
+    "openclaw": ">=2026.8.1-beta.3"
   },
   "peerDependenciesMeta": {
     "openclaw": {
@@ -59,7 +59,7 @@
       "./index.ts"
     ],
     "compat": {
-      "pluginApi": ">=2026.7.1-2"
+      "pluginApi": ">=2026.8.1-beta.3"
     },
     "setupEntry": "./setup-entry.ts",
     "channel": {
@@ -71,12 +71,42 @@
       "docsLabel": "Community plugins",
       "blurb": "VK group bot via Long Poll API for direct-message routing.",
       "order": 85,
-      "quickstartAllowFrom": true
+      "quickstartAllowFrom": true,
+      "setup": {
+        "fields": [
+          {
+            "key": "token",
+            "kind": "string",
+            "sensitive": true,
+            "cli": {
+              "flags": "--token <token>",
+              "description": "VK group token"
+            }
+          },
+          {
+            "key": "tokenFile",
+            "kind": "string",
+            "sensitive": true,
+            "cli": {
+              "flags": "--token-file <path>",
+              "description": "VK group token file"
+            }
+          },
+          {
+            "key": "useEnv",
+            "kind": "boolean",
+            "cli": {
+              "flags": "--use-env",
+              "description": "Use VK_GROUP_TOKEN for the default account"
+            }
+          }
+        ]
+      }
     },
     "install": {
       "npmSpec": "vk-plugin",
       "defaultChoice": "npm",
-      "minHostVersion": ">=2026.7.1-2"
+      "minHostVersion": ">=2026.8.1-beta.3"
     },
     "release": {
       "publishToNpm": true

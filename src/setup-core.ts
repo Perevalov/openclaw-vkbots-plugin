@@ -1,6 +1,12 @@
 import { createPatchedAccountSetupAdapter, DEFAULT_ACCOUNT_ID } from "openclaw/plugin-sdk/setup";
+import { defineChannelSetupContract } from "openclaw/plugin-sdk/channel-setup";
 
-export const vkSetupAdapter = createPatchedAccountSetupAdapter({
+const adapter = createPatchedAccountSetupAdapter<{
+  name?: string;
+  token?: string;
+  tokenFile?: string;
+  useEnv?: boolean;
+}>({
   channelKey: "vk",
   validateInput: ({ accountId, input }) => {
     if (input.useEnv && accountId !== DEFAULT_ACCOUNT_ID) {
@@ -19,4 +25,24 @@ export const vkSetupAdapter = createPatchedAccountSetupAdapter({
         : input.token
           ? { botToken: input.token }
           : {},
+});
+
+export const vkSetupContract = defineChannelSetupContract({
+  fields: {
+    token: {
+      kind: "string",
+      sensitive: true,
+      cli: { flags: "--token <token>", description: "VK group token" },
+    },
+    tokenFile: {
+      kind: "string",
+      sensitive: true,
+      cli: { flags: "--token-file <path>", description: "VK group token file" },
+    },
+    useEnv: {
+      kind: "boolean",
+      cli: { flags: "--use-env", description: "Use VK_GROUP_TOKEN for the default account" },
+    },
+  },
+  adapter,
 });

@@ -13,7 +13,7 @@ import {
   type SecretInput,
 } from "openclaw/plugin-sdk/setup";
 import { listVkAccountIds, resolveDefaultVkAccountId, resolveVkAccount } from "./accounts.js";
-import { vkSetupAdapter } from "./setup-core.js";
+import { vkSetupContract } from "./setup-core.js";
 
 const channel = "vk" as const;
 
@@ -112,7 +112,7 @@ const vkDmPolicy: ChannelSetupDmPolicy = createTopLevelChannelDmPolicy({
   },
 });
 
-export { vkSetupAdapter } from "./setup-core.js";
+export { vkSetupContract } from "./setup-core.js";
 
 export const vkSetupWizard: ChannelSetupWizard = {
   channel,
@@ -185,7 +185,7 @@ export const vkSetupWizard: ChannelSetupWizard = {
         resolvedValue: string,
       ) => {
         if (typeof value === "string") {
-          return await vkSetupAdapter.applyAccountConfig({
+          return await vkSetupContract.applyAccountConfig({
             cfg: currentCfg,
             accountId,
             input: { token: resolvedValue },
