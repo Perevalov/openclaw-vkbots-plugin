@@ -21,6 +21,27 @@ describe("vkPlugin", () => {
     expect(vkPlugin.meta.docsPath).toBe("/plugins/community");
   });
 
+  it("preserves account configuration and strips unknown keys at both levels", () => {
+    const secret = { source: "env", provider: "default", id: "VK_TOKEN" };
+    expect(vkPlugin.configSchema!.runtime!.safeParse({
+      defaultAccount: "team", botToken: secret, unknown: "discard",
+      accounts: { team: { tokenFile: "/tmp/vk-token", dmPolicy: "pairing", unknown: "discard" } },
+    })).toEqual({ success: true, data: {
+      defaultAccount: "team", botToken: secret,
+      accounts: { team: { tokenFile: "/tmp/vk-token", dmPolicy: "pairing" } },
+    } });
+  });
+
+  it.each([
+    [{ accounts: { team: { dmPolicy: "invalid" } } }, ["accounts", "team", "dmPolicy"]],
+    [{ botToken: { source: "env", provider: "default" } }, ["botToken"]],
+  ])("rejects invalid account or secret configuration", (value, path) => {
+    expect(vkPlugin.configSchema!.runtime!.safeParse(value)).toEqual({
+      success: false,
+      issues: expect.arrayContaining([expect.objectContaining({ path })]),
+    });
+  });
+
   it("normalizes vk-prefixed targets", () => {
     expect(vkPlugin.messaging?.normalizeTarget?.("  vk:12345  ")).toBe("12345");
     expect(vkPlugin.pairing?.normalizeAllowEntry?.("  vk:67890  ")).toBe("67890");
