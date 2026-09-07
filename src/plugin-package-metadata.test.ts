@@ -8,12 +8,14 @@ type PackageJson = {
   name?: string;
   openclaw?: {
     extensions?: string[];
+    setupEntry?: string;
   };
 };
 
 type PluginManifest = {
   id?: string;
   channels?: string[];
+  channelConfigs?: Record<string, unknown>;
 };
 
 describe("plugin package metadata", () => {
@@ -26,11 +28,13 @@ describe("plugin package metadata", () => {
     ) as PluginManifest;
 
     expect(packageJson.name).toBe("vk-plugin");
-    expect(packageJson.openclaw?.extensions).toEqual(["./index.ts"]);
+    expect(packageJson.openclaw?.extensions).toEqual(["./dist/index.js"]);
+    expect(packageJson.openclaw?.setupEntry).toBe("./dist/setup-entry.js");
     expect(manifest.id).toBe("vk");
     expect(pluginEntry.id).toBe("vk");
     expect(vkPlugin.id).toBe("vk");
     expect(vkPlugin.meta.id).toBe("vk");
     expect(manifest.channels).toEqual(["vk"]);
+    expect(manifest.channelConfigs).toHaveProperty("vk");
   });
 });

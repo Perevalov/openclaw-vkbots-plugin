@@ -48,6 +48,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Build package
+        run: pnpm build
+
       - name: Verify npm auth
         run: |
           npm whoami
