@@ -6,5 +6,87 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {}
+  },
+  "channelConfigs": {
+    "vk": {
+      "label": "VK",
+      "description": "VK community bot using the Bots Long Poll API.",
+      "schema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "enabled": { "type": "boolean" },
+          "botToken": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "source": { "type": "string", "enum": ["env", "store", "file", "exec"] },
+                  "provider": { "type": "string" },
+                  "id": { "type": "string" }
+                },
+                "required": ["source", "provider", "id"],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "tokenFile": { "type": "string" },
+          "dmPolicy": {
+            "type": "string",
+            "enum": ["pairing", "allowlist", "open", "disabled"],
+            "default": "pairing"
+          },
+          "allowFrom": {
+            "type": "array",
+            "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+          },
+          "responsePrefix": { "type": "string" },
+          "accounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "name": { "type": "string" },
+                "enabled": { "type": "boolean" },
+                "botToken": { "type": ["string", "object"] },
+                "tokenFile": { "type": "string" },
+                "dmPolicy": {
+                  "type": "string",
+                  "enum": ["pairing", "allowlist", "open", "disabled"]
+                },
+                "allowFrom": {
+                  "type": "array",
+                  "items": { "anyOf": [{ "type": "string" }, { "type": "number" }] }
+                },
+                "responsePrefix": { "type": "string" }
+              },
+              "additionalProperties": false
+            }
+          },
+          "defaultAccount": { "type": "string" }
+        },
+        "additionalProperties": false
+      },
+      "uiHints": {
+        "botToken": {
+          "label": "VK Group Token",
+          "help": "Community access token used for VK API requests. Prefer a secret reference or token file."
+        },
+        "tokenFile": {
+          "label": "VK Token File",
+          "help": "Path to a private file containing only the VK community access token."
+        },
+        "dmPolicy": {
+          "label": "VK Direct Message Policy",
+          "help": "Use pairing for first-time setup or allowlist for a private bot."
+        },
+        "allowFrom": {
+          "label": "Allowed VK Users",
+          "help": "VK numeric user IDs permitted to message the bot."
+        }
+      }
+    }
   }
 }

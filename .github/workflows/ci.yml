@@ -85,6 +85,12 @@ jobs:
       - name: Typecheck
         run: pnpm check
 
+      - name: Build package
+        run: pnpm build
+
+      - name: Verify package contents
+        run: pnpm pack --pack-destination ./package-artifacts
+
       - name: Validate version schema
         run: pnpm check:version
 
